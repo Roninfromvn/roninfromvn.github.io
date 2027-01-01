@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Chúc Mừng Năm Mới 2027 · Nhật Hà</title>
 <!-- Giao Thừa 2027. Chỉnh to và note ở dòng JSON bên dưới để đổi tên & lời chúc. -->
-<script type="application/json" id="gift">{"to": "Nhật Hà", "note": "Chúc mừng năm mới Nhật Hà Luôn bình an và rực rỡ nhé", "split": 25}</script>
+<script type="application/json" id="gift">{"to": "Nhật Hà", "note": "Chúc Nhật Hà năm mới vui vẻ, rực rỡ nhé", "split": 20}</script>
 <script type="text/plain" id="source-license">MIT License
 
 Copyright (c) 2026 qingsong782-svg
@@ -279,7 +279,7 @@ body[data-view=home] .address:after,body[data-view=home] .address:before{backgro
 body[data-view=home] .address:before{transform:rotate(180deg)}
 @media(min-aspect-ratio:13/10){.shade{background:linear-gradient(90deg,#04091851,#02081373 21%,#05081002 49%,transparent 80%)}}
 
-#openingText{position:fixed;left:50%;top:13.5%;transform:translate(-50%,0);z-index:2;pointer-events:none;width:92vw;text-align:center;font:700 clamp(26px,min(4.2vw,6.2vh),58px)/1.35 WishBrush,Georgia,serif;color:#fff3d6;text-shadow:0 0 22px #ffd28a88,0 2px 18px #020614ee;opacity:0;will-change:opacity,transform}
+#openingText{position:fixed;left:50%;top:13.5%;transform:translate(-50%,0);z-index:2;pointer-events:none;width:92vw;text-align:center;font:700 clamp(26px,min(4.2vw,6.2vh),58px)/1.35 WishBrush,Georgia,serif;color:#fff8e8;text-shadow:0 0 28px #ffcf7dc4,0 0 54px #7cc4ff66,0 2px 18px #020614ee;opacity:0;will-change:opacity,transform}
 body:not([data-view=play]):not([data-view=pause]) #openingText{opacity:0!important}
 body:not(.editable) #personal,body:not(.editable) #again{display:none!important}
 @media(max-width:700px){#openingText{top:11.5%;font-size:clamp(24px,6.8vw,40px)}}
@@ -288,7 +288,7 @@ body:not(.editable) #personal,body:not(.editable) #again{display:none!important}
 <body data-view="loading">
 <canvas id="scene" role="img" aria-label="Cá voi vươn mình qua phố đèn lồng, pháo hoa rực sáng mặt sông. Chạm vào bầu trời đêm để bắn thêm pháo hoa."></canvas>
 <div class="shade"></div>
-<div id="openingText" aria-hidden="true">Năm mới vui vẻ nhé Nhật Hà</div>
+<div id="openingText" aria-hidden="true">Happy New Year · Nhật Hà</div>
 <div id="loading" role="status">Đang thắp sáng đèn lồng đôi bờ…</div>
 <svg style="position:absolute;width:0;height:0;pointer-events:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
 <symbol id="i-star" viewBox="0 0 32 32"><path fill="currentColor" d="M12 2Q13.5 16 24 17Q13.5 18 12 32Q10.5 18 0 17Q10.5 16 12 2M25 0Q26 6 32 7Q26 8 25 14Q24 8 18 7Q24 6 25 0"/></symbol>
@@ -302,7 +302,7 @@ body:not(.editable) #personal,body:not(.editable) #again{display:none!important}
 <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
 </defs></svg>
 <header>
- <div class="brand"><svg aria-hidden="true"><use href="#i-star"/></svg><b>2027</b><i></i><small>Giao Thừa Rực Rỡ</small></div>
+ <div class="brand"><svg aria-hidden="true"><use href="#i-star"/></svg><b>2027</b><i></i><small>Happy New Year</small></div>
  <div class="topTools">
   <button id="music" class="topBtn" title="Bật / Tắt nhạc nền (Take My Hand)"><svg aria-hidden="true"><use href="#i-note"/></svg><span id="soundName">Nhạc: Bật</span></button>
   <input hidden id="localFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.flac,.ogg">
@@ -311,7 +311,7 @@ body:not(.editable) #personal,body:not(.editable) #again{display:none!important}
 </header>
 <main id="welcome">
  <div class="address"><span id="recipient"></span></div>
- <h1>Chúc Mừng Năm Mới</h1>
+ <h1>Happy New Year</h1>
  <div class="actions">
   <button class="primary" id="play"><svg aria-hidden="true"><use href="#i-play"/></svg>Thắp pháo hoa</button>
   <button class="secondary" id="personal"><svg aria-hidden="true"><use href="#i-edit"/></svg>Sửa lời chúc</button>
@@ -829,7 +829,9 @@ void main() {
    float k=gauss((uv.y-.216)*7.13)*gauss((uv.x-.5)*1.84);
    c*=1.-.23*k*o;
  }
- c*=exposure*(1.06-.83*dot(d,d));
+ c*=exposure*(1.09-.48*dot(d,d));
+ float luma=dot(c,vec3(.2126,.7152,.0722));
+ c=max(vec3(0.),mix(vec3(luma),c,1.19));
  float peak=max(c.r,max(c.g,c.b));
  c=mix(c,vec3(peak),.104*smoothstep(1.25,8.,peak));
  vec3 col=pow(film(max(c-.0013,0.)),vec3(.454545));
@@ -1936,6 +1938,15 @@ function gala(systems){
  blast(13.055,[6,59,-104],41,'chrysanthemum','sun pearl rose');
  blast(13.495,[54,57,-92],35,'spin','aqua indigo lemon');
  blast(13.95,[39,25,-49],23,'silk','rose coral lemon');
+ blast(10.68,[-54,68,-142],38,'lotus','aqua violet pearl',.95);
+ blast(11.06,[96,64,-138],36,'chrysanthemum','sun coral ruby',.94);
+ blast(11.48,[-104,49,-126],33,'dahlia','rose pink lemon',.92);
+ blast(11.96,[-42,74,-148],41,'chrysanthemum','aqua mint silver',.96);
+ blast(12.38,[112,69,-128],37,'lotus','violet pink lemon',.93);
+ blast(12.82,[-95,62,-124],36,'silk','ruby rose sun',.95);
+ blast(13.26,[-48,71,-118],39,'peony','aqua indigo pearl',.92);
+ blast(13.72,[92,66,-108],36,'chrysanthemum','sun lemon coral',.94);
+ blast(14.12,[-74,58,-104],32,'bloom','violet rose pearl',.91);
  const opening=new Fireworks(4882);
  opening.shell(-.44,[-83,61,119],33,'willow','sun lemon',.76);
  opening.shell(.06,[-36,45,64],26,'silk','pink rose lemon',.81);
@@ -1950,6 +1961,12 @@ function gala(systems){
  opening.shell(4.89,[32,41,-21],32,'dahlia','sun lemon',.83);
  opening.shell(5.371,[21,42,22],33,'willow','sun lemon',.89);
  opening.shell(5.78,[-26,37,9],21,'peony','aqua mint silver',.8);
+ opening.shell(6.18,[42,46,48],31,'chrysanthemum','ruby rose lemon',.92);
+ opening.shell(6.62,[-44,49,34],33,'lotus','sun coral pearl',.93);
+ opening.shell(7.08,[38,48,18],32,'peony','violet pink aqua',.91);
+ opening.shell(7.54,[-39,51,4],34,'chrysanthemum','sun lemon rose',.94);
+ opening.shell(8.02,[41,47,-14],31,'bloom','aqua mint pearl',.92);
+ opening.shell(8.48,[-36,46,-26],33,'lotus','ruby coral lemon',.94);
  for(let i=0;i<3;i++){
     const a=6.296+i*.901;
     const pos=[98.6,76.2,51.78][i];
@@ -3382,11 +3399,11 @@ function salute(systems){
  blast(23.799,[-27,31,-93],31,'peony','blue aqua pearl',.74);
  blast(24.21,[59,24,-91],24,'spin','coral rose lemon',.66);
  blast(24.56,[84,23,-61],24,'lotus','sun lemon pearl',.72);
- // Finale. The curtain fans out from both shores on the instrumental break.
- for(let i=0;i<10;i++){
-    let p=[93.+i*2.,.16,-76.+i*10.7];
-    f.fountain(24.912+.049*i,p,34.+i*2.18,43,.57,i%2?'lemon':'sun',{delay:.24});
-    f.fountain(25.069+.049*i,V(p,[3,0,-1]),29.+i*1.54,33,.37,i%2?'rose':'coral',{delay:.25});
+ // Finale. Twin curtains fan out from BOTH shores on the instrumental break.
+ for(let side of [1,-1])for(let i=0;i<11;i++){
+    let p=[side*(91.+i*2.1),.16,-78.+i*10.5];
+    f.fountain(24.88+.046*i,p,36.+i*2.25,46,.64,i%2?'lemon':'sun',{delay:.24});
+    f.fountain(25.04+.046*i,V(p,[side*3,0,-1]),31.+i*1.62,36,.44,i%2?'rose':'aqua',{delay:.25});
  }
  blast(24.725,[-19,58,-117],34,'silk','violet pink aqua',.73);
  blast(25.172,[113,86,-123],58,'willow','lemon sun',1.32);
@@ -3413,6 +3430,24 @@ function salute(systems){
  blast(29.276,[85,58,-133],38,'willow','lemon sun',1.02);
  blast(29.314,[-121,41,-133],26,'dahlia','lemon sun',.92);
  blast(29.536,[100,37,-128],24,'peony','rose ruby lemon',.71);
+ blast(15.92,[-124,78,-116],38,'lotus','aqua violet pearl',.89);
+ blast(16.54,[122,80,-118],39,'chrysanthemum','ruby rose lemon',.91);
+ blast(17.32,[126,74,-122],37,'lotus','aqua mint pearl',.88);
+ blast(18.28,[-126,82,-114],41,'chrysanthemum','violet pink lemon',.92);
+ blast(19.18,[124,84,-116],40,'dahlia','sun coral pearl',.91);
+ blast(22.45,[-78,42,-92],33,'lotus','violet pink aqua',.88);
+ blast(23.12,[82,44,-88],35,'chrysanthemum','ruby rose sun',.91);
+ blast(25.48,[-98,82,-136],46,'chrysanthemum','violet pink pearl',1.16);
+ blast(25.96,[-116,68,-118],42,'lotus','ruby coral lemon',1.12);
+ blast(26.38,[96,94,-146],48,'chrysanthemum','sun lemon pearl',1.18);
+ blast(26.82,[-108,84,-148],44,'silk','aqua violet silver',1.08);
+ blast(27.24,[48,108,-168],49,'lotus','rose ruby lemon',1.15);
+ blast(27.78,[-54,96,-162],46,'chrysanthemum','aqua mint pearl',1.12);
+ blast(28.22,[118,86,-148],47,'dahlia','violet pink lemon',1.14);
+ blast(28.64,[-86,94,-158],48,'lotus','sun coral ruby',1.16);
+ blast(29.02,[-42,112,-176],52,'chrysanthemum','rose violet pearl',1.18);
+ blast(29.44,[-88,78,-144],42,'lotus','aqua jade lemon',1.08);
+ blast(29.68,[56,92,-154],45,'chrysanthemum','sun ruby pearl',1.12);
  blast(29.674,[-146,44,-141],24,'peony','rose ruby pearl',.8);
  for(let side of [-1,1])for(let i=0;i<8;i++){
     let a=27.146+i*.106+side*.054;
@@ -4392,7 +4427,7 @@ class MoonRiver {
       this.scene(this.mirror,inv,-1,true);this.mip(this.mirror.tx);
    }
    let src=this.scene(this.main,q,1,water);
-   const fin={...q,src:src.tx,exposure:.86,bloom:.27,res:[this.w,this.h]};
+   const fin={...q,src:src.tx,exposure:1.05,bloom:.45,res:[this.w,this.h]};
    let i=0;
    for(let dest of this.mips){
      this.set(dest);this.quad(this.down,{src:src.tx,px:[1/src.w,1/src.h]});
@@ -4409,13 +4444,14 @@ class MoonRiver {
     let D=min(t>3.3&&t<8.94?16.:41.+k%4*2,ray[1]<0?max(2.,-.84*src[1]/ray[1]):90.);
     let pt=V(src,ray,D);
     if(pt[1]<1.2)pt[1]=1.2;
-    let patterns=[['peony','rose coral lemon'],['bloom','aqua jade silver'],['spin','violet pink lemon'],['chrysanthemum','sun pearl silver'],['silk','ruby rose pearl']];
+    let patterns=[['chrysanthemum','rose coral lemon'],['lotus','aqua violet pearl'],['spin','violet pink lemon'],['chrysanthemum','sun ruby pearl'],['silk','ruby rose pearl'],['dahlia','aqua mint silver'],['lotus','sun coral rose'],['peony','indigo aqua lemon']];
     let pack=new Fireworks(427774+k*77),effects=[],items=[];
-    let R=clamp(D*.35/q.eye[3],1.68,16.8);
-    pack.shell(t,pt,R,...patterns[k%patterns.length],.55,{g:clamp(R*.37,1.0,8.),life:.83,power:.84});
+    let R=clamp(D*.42/q.eye[3],2.2,19.5);
+    pack.shell(t,pt,R,...patterns[k%patterns.length],.82,{g:clamp(R*.35,1.0,8.),life:.92,power:.94});
+    pack.shell(t+.045,pt,R*.64,...patterns[(k+3)%patterns.length],.58,{g:clamp(R*.28,.9,6.5),life:.78,power:.86});
     pack.pack(effects);
     this.add(effects,items);this.extra.push(items);
-    if(this.extra.length>7)this.remove(this.extra.shift())
+    if(this.extra.length>20)this.remove(this.extra.shift())
  }
 }
 
@@ -4427,7 +4463,7 @@ const count=s=>Array.from(clean(s)).length;
 const valid=o=>o&&typeof o.to==='string'&&typeof o.note==='string'&&count(o.to)>0&&count(o.to)<=26&&count(o.note)>0&&count(o.note)<=64;
 let gift;
 try{gift=JSON.parse(holder.textContent)}catch(e){}
-if(!valid(gift))gift={to:'Nhật Hà',note:'Chúc mừng năm mới Nhật Hà Luôn bình an và rực rỡ nhé',split:25};
+if(!valid(gift))gift={to:'Nhật Hà',note:'Chúc Nhật Hà năm mới vui vẻ, rực rỡ nhé',split:20};
 let address=new URLSearchParams(location.hash.slice(1));
 let linked={to:address.get('to'),note:address.get('note'),split:Number(address.get('split'))};
 if(valid(linked))gift=linked;
@@ -4464,8 +4500,8 @@ function newScore(force=false) {
  let code=JSON.stringify([gift.to,gift.note,gift.split]);
  if(!force&&code===cardHash)return;
  engine.update(gift);cardHash=code;
- $('recipient').textContent='Thân gửi '+gift.to;
- $('openingText').textContent=gift.to==='Nhật Hà'?'Năm mới vui vẻ nhé Nhật Hà':'Năm mới vui vẻ nhé '+gift.to;
+ $('recipient').textContent=gift.to+' · 2027';
+ $('openingText').textContent='Happy New Year · '+gift.to;
  canvas.setAttribute('aria-label','Pháo hoa năm mới 2027 gửi '+gift.to+'. '+gift.note+'. Chạm bầu trời đêm để bắn thêm pháo hoa.');
 }
 function fit(){
