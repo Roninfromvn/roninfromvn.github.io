@@ -544,8 +544,19 @@ function creature(t) {
  [29.27,-26,59,-118,81,6.01,-.11,.18],
  [30.9,-76,60,-120,81,6.43,.18,-.34],
  ],t);
- const rot=p=>ry(rz(rx(p,roll),pitch),yaw);
- return [[x,y,z,scale],rot([1,0,0]),rot([0,1,0]),rot([0,0,1])];
+ let fx=x,fy=y,fz=z,fyaw=yaw,fpitch=pitch,froll=roll;
+ if(t>30.048){
+   const w=tau/24,a=(t-35)*w+3.05;
+   const ox=-8+82*cos(a),oy=48+12*sin(a*2-.5),oz=-102-40*sin(a);
+   const vx=-82*w*sin(a),vy=24*w*cos(a*2-.5),vz=-40*w*cos(a);
+   const oyaw=Math.atan2(vz,-vx),opitch=clamp(-Math.atan2(vy,Math.hypot(vx,vz)),-.3,.3),oroll=.22*cos(a);
+   const u=sm(30.048,35,t);
+   fx=mix(x,ox,u);fy=mix(y,oy,u);fz=mix(z,oz,u);
+   let dy=oyaw-yaw;while(dy>pi)dy-=tau;while(dy<-pi)dy+=tau;
+   fyaw=yaw+dy*u;fpitch=mix(pitch,opitch,u);froll=mix(roll,oroll,u);
+ }
+ const rot=p=>ry(rz(rx(p,froll),fpitch),fyaw);
+ return [[fx,fy,fz,scale],rot([1,0,0]),rot([0,1,0]),rot([0,0,1])];
 }
 function companion(t){
  const [x,y,z,yaw,pitch,roll]=path([
@@ -561,8 +572,19 @@ function companion(t){
   [29.17,6,32,-104,6.27,-.23,.16],
   [30.75,-23,42,-110,6.22,-.24,.18]
  ],t);
- const rot=p=>ry(rz(rx(p,roll),pitch),yaw);
- return [[x,y,z,38],rot([1,0,0]),rot([0,1,0]),rot([0,0,1])];
+ let fx=x,fy=y,fz=z,fyaw=yaw,fpitch=pitch,froll=roll;
+ if(t>30.048){
+   const w=tau/24,a=(t-35)*w+2.58;
+   const ox=-6+66*cos(a),oy=33+9*sin(a*2+.4),oz=-98-32*sin(a);
+   const vx=-66*w*sin(a),vy=18*w*cos(a*2+.4),vz=-32*w*cos(a);
+   const oyaw=Math.atan2(vz,-vx),opitch=clamp(-Math.atan2(vy,Math.hypot(vx,vz)),-.3,.3),oroll=.2*cos(a);
+   const u=sm(30.048,35,t);
+   fx=mix(x,ox,u);fy=mix(y,oy,u);fz=mix(z,oz,u);
+   let dy=oyaw-yaw;while(dy>pi)dy-=tau;while(dy<-pi)dy+=tau;
+   fyaw=yaw+dy*u;fpitch=mix(pitch,opitch,u);froll=mix(roll,oroll,u);
+ }
+ const rot=p=>ry(rz(rx(p,froll),fpitch),fyaw);
+ return [[fx,fy,fz,38],rot([1,0,0]),rot([0,1,0]),rot([0,0,1])];
 }
 function lens(p,target,bankAngle,fov,ar=16/9){
  let f=normal(sub(target,p)),r=normal(cross(f,[0,1,0])),u=normal(cross(r,f));
@@ -673,7 +695,12 @@ function arrival(t){
 function sceneAt(t,ar,view='main'){
  const [whale,xAxis,yAxis,zAxis]=creature(t);
  const [pod,subX,subY,subZ]=companion(t);
- return {t,...(t>=3.75&&t<=9.65?swimGold(t):{}),pod,subX,subY,subZ,giftPos:letter(arrival(t)),whale,xAxis,yAxis,zAxis,...filmCamera(arrival(t),ar,view)}
+ const camT=min(t,30.048),cam=filmCamera(arrival(camT),ar,view);
+ if(t>30.048&&view==='main'){
+   const dt=t-30.048,ease=sm(0,2.5,dt);
+   cam.eye=[cam.eye[0]+sin(dt*.22)*5.5*ease,cam.eye[1]+sin(dt*.31)*1.8*ease,cam.eye[2]+(1-cos(dt*.18))*3.2*ease,cam.eye[3]];
+ }
+ return {t,...(t>=3.75&&t<=9.65?swimGold(t):{}),pod,subX,subY,subZ,giftPos:letter(arrival(camT)),whale,xAxis,yAxis,zAxis,...cam}
 }
 
 
@@ -1524,8 +1551,8 @@ void main(){
 ;
 // Packed, filtered history for motion vectors and for the long filaments shed from the fins.
 function makeHistory(driver=creature){
- const arr=new Float32Array(4*4*1920);
- for(let i=0;i<1920;i++){
+ const arr=new Float32Array(4*4*3540);
+ for(let i=0;i<3540;i++){
     const [org,x,y,z]=driver(i/60);
     arr.set([...org,...x,0,...y,0,...z,0],16*i)
  }
@@ -1534,7 +1561,8 @@ function makeHistory(driver=creature){
 const historyGL=motion+`
 uniform highp sampler2D hist;
 vec3 past(vec3 o, float kind, float u,float sec) {
- float row=(sec*60.+.5)/1920.;
+ float sRow=sec<=35.?max(0.,sec):(35.+mod(sec-35.,24.));
+ float row=(sRow*60.+.5)/3540.;
  vec4 pod=textureLod(hist,vec2(.125,row),0.);
  vec3 X=textureLod(hist,vec2(.375,row),0.).xyz;
  vec3 Y=textureLod(hist,vec2(.625,row),0.).xyz;
@@ -1668,8 +1696,8 @@ function wake(arr){
     let mult=r.r(.025,.35)*(i>338?.126:1.);
     strands.push(...p,part,s,r(),gt,0,...mul(col,mult),k,r.g()*1.7,r.g()*.92,r.g()*1.29,r.r(.15,1.38));
  }
- arr.push({name:'aurum',vs:'wakeVS',fs:'glowFS',attrs:['point','seed','light','drift'],segments:29,from:9.17,to:999,data:new Float32Array(strands)});
- arr.push({name:'jewels',vs:'wakeVS',fs:'glowFS',attrs:['point','seed','light','drift'],segments:1,from:9.19,to:999,data:new Float32Array(points)});
+ arr.push({name:'aurum',vs:'wakeVS',fs:'glowFS',attrs:['point','seed','light','drift'],segments:29,from:9.17,to:99999,data:new Float32Array(strands)});
+ arr.push({name:'jewels',vs:'wakeVS',fs:'glowFS',attrs:['point','seed','light','drift'],segments:1,from:9.19,to:99999,data:new Float32Array(points)});
 }
 
 
@@ -2522,7 +2550,7 @@ function township(systems){
  }
  wire.push(systems,'silkTown','beaconVS',-1,31);
  const geo=mesh.result(); 
- systems.push({name:'cityLights',vs:'lampVS',fs:'glowFS',attrs:['lightPos','lightTint'],segments:1,from:-10,to:40,data:new Float32Array(lamps)});
+ systems.push({name:'cityLights',vs:'lampVS',fs:'glowFS',attrs:['lightPos','lightTint'],segments:1,from:-10,to:99999,data:new Float32Array(lamps)});
  return {...geo,lanterns:new Float32Array(lanterns)}
 }
 const lampVS=radiance+`
@@ -2798,7 +2826,7 @@ function silk(systems,street){
    if(z>203&&z<206&&x< -7.1&&x> -9.71&&y>23.1&&y<27.73)cloud[j]-=2.38;
  }
  const vertices=new Float32Array(cloud);
- systems.push({name:'lanternGlow',vs:'wickVS',fs:'glowFS',attrs:['sphere','detail'],segments:1,from:-1.,to:40.,data:vertices});
+ systems.push({name:'lanternGlow',vs:'wickVS',fs:'glowFS',attrs:['sphere','detail'],segments:1,from:-1.,to:99999.,data:vertices});
  return {close:lathe(true),crowd:lathe(false),placement:vertices,hero:new Float32Array([0.,0.,0.,.936,1.,2.,.5,.41])};
 }
 const lampsBase=`
@@ -3349,7 +3377,7 @@ function fireworksLetter(factory,wish,systems,personal=false) {
    let x=w.samples[q]*height2,y=w.samples[q+1]*height2+height2*1.32*((cut.length-1)*.5-j);
    signature.push(x,y,(i/num+j)/cut.length,personal?height2*height2*w.area:w.ratio,r,g,random(),random());
  }
- systems.push({name:'promise',vs:'noteVS',fs:'glowFS',attrs:['notePoint','seeds'],from:26.01,to:999,segments:1,data:new Float32Array(signature)});
+ systems.push({name:'promise',vs:'noteVS',fs:'glowFS',attrs:['notePoint','seeds'],from:26.01,to:99999,segments:1,data:new Float32Array(signature)});
 }
 const scriptVS=radiance+`
 layout(location=0)in vec4 namePt;
@@ -4240,7 +4268,7 @@ class MoonRiver {
     for(let i=0;i<65536;i++)noise[i*2]=r()*256;
     for(let y=0;y<256;y++)for(let x=0;x<256;x++)noise[2*(y*256+x)+1]=noise[2*(((y+113)&255)*256+((x+37)&255))];
     this.rng=this.tex(256,256,g.RG8,g.RG,g.UNSIGNED_BYTE,noise,true);
-    const history=driver=>this.tex(4,1920,g.RGBA32F,g.RGBA,g.FLOAT,makeHistory(driver),false,!this.filter);
+    const history=driver=>this.tex(4,3540,g.RGBA32F,g.RGBA,g.FLOAT,makeHistory(driver),false,!this.filter);
     this.hist=history(creature);this.calf=history(companion);
     const book=manuscript(newCanvas);
     const src=book.getContext('2d').getImageData(0,0,book.width,book.height).data;
@@ -4436,7 +4464,7 @@ class MoonRiver {
    return out
  }
  viewAt(t,home=false){
-   let ar=this.ar,q=sceneAt(min(t,30.048),ar);q.t=t;q.invitation=home?1:0;
+   let ar=this.ar,q=sceneAt(t,ar);q.invitation=home?1:0;
    if(home){
       let x=(t-11.88);
       let shot=ar>1.3?lens([-28+x*4,10,17],[-43.5-14*(ar-1.77),25,-66],-4+x*1.5,49,ar):
@@ -4706,7 +4734,7 @@ function tick(n){
  time=clamp(Math.max(time,now),0,clip);
  engine.draw(time);sync();
  if(time>=clip-.0005){
-   prevTickN=0;halt();state('end');return;
+   prevTickN=0;enterEndLoop();return;
  }
  raf=requestAnimationFrame(tick);
 }
@@ -4738,24 +4766,31 @@ function toggle(){
  else if(view==='pause')begin(time>=clip-.01?0:time);
  else if(view==='home'||view==='end')begin();
 }
-let endClock=0,downXY=[0,0];
+let endTime=clip,endT0=0,nextAutoBurst=0,downXY=[0,0];
 window.addEventListener('pointerdown',e=>{downXY=[e.clientX,e.clientY]},{passive:true});
+function enterEndLoop(){
+ cancelAnimationFrame(raf);raf=0;cancelAnimationFrame(endRaf);endRaf=0;
+ state('end');
+ endT0=performance.now();endTime=clip;nextAutoBurst=clip+.55;
+ function stepEnd(now){
+   if(view!=='end'||document.hidden){endRaf=0;return}
+   endTime=clip+(now-endT0)/1000;
+   if(endTime>=nextAutoBurst){
+     const rx=.12+Math.random()*.76,ry=.46+Math.random()*.38;
+     engine.burst(endTime,rx,ry);
+     if(Math.random()<.35)engine.burst(endTime+.18,.12+Math.random()*.76,.50+Math.random()*.34);
+     nextAutoBurst=endTime+1.15+Math.random()*.8;
+   }
+   engine.draw(endTime);
+   endRaf=requestAnimationFrame(stepEnd);
+ }
+ endRaf=requestAnimationFrame(stepEnd);
+}
 function pop(ev){
  if(Math.hypot(ev.clientX-downXY[0],ev.clientY-downXY[1])>8)return;
  if(view==='home'){igniteFrom(ev.clientX,ev.clientY);return}
  if(view==='end'){
-   const now0=performance.now();
-   if(!endClock)endClock=now0;
-   const curEx=clip+(now0-endClock)/1000;
-   engine.burst(curEx,ev.clientX/innerWidth,1-ev.clientY/innerHeight);
-   cancelAnimationFrame(endRaf);
-   const until=now0+3400;
-   const runEnd=now=>{
-     if(view!=='end'){endClock=0;return}
-     engine.draw(clip+(now-endClock)/1000);
-     if(now<until)endRaf=requestAnimationFrame(runEnd);
-   };
-   endRaf=requestAnimationFrame(runEnd);
+   engine.burst(endTime,ev.clientX/innerWidth,1-ev.clientY/innerHeight);
    return;
  }
  if(view!=='play')return;
@@ -4789,7 +4824,7 @@ function hookOrbit(){
  function step(x,y,z){
    dx+=x;dy+=y;dz*=z;
    if(!req)req=requestAnimationFrame(()=>{
-      req=0;if(allow()){engine.orbit(time,dx,dy,dz);document.body.classList.add('explore')}
+      req=0;if(allow()){engine.orbit(view==='end'?endTime:time,dx,dy,dz);document.body.classList.add('explore')}
       dx=dy=0;dz=1
    });
  }
@@ -4954,7 +4989,7 @@ function connect(){
      const u=dt/flight,e=1-Math.pow(1-u,2.1),om=1-e;
      if(engine){
        if(fromHome)engine.draw(baseAnim+e*.24,true);
-       else engine.draw(clip+dt*.001,false);
+       else engine.draw(endTime+dt*.001,false);
      }
      g.globalCompositeOperation='source-over';
      g.fillStyle=`rgba(5,9,22,${(.52*e).toFixed(3)})`;
@@ -5070,7 +5105,7 @@ if($('replayEnd'))$('replayEnd').onclick=e=>{e.stopPropagation();igniteFrom(e.cl
  document.addEventListener('visibilitychange',()=>{
     if(document.hidden){
        if(view==='play')stop();else if(view==='home')cancelAnimationFrame(raf)
-    }else if(view==='home'&&!$('editor').open)idle()
+    }else if(view==='home'&&!$('editor').open)idle();else if(view==='end'&&!endRaf)enterEndLoop()
  });
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(view==='play')stop();else halt();info('Đang khôi phục khung hình…')});
  canvas.addEventListener('webglcontextrestored',()=>launch(false));
